@@ -1,0 +1,257 @@
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<title>O Maior Site de Vídeos de Jogos do Mundo</title>
+<style>
+  body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #222, #111);
+    color: #fff;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 3em;
+    color: #ff6347;
+  }
+  /* Menu de categorias gigante */
+  #categorias {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 40px;
+  }
+  #categorias button {
+    background: #444;
+    border: none;
+    padding: 14px 24px;
+    margin: 8px;
+    border-radius: 12px;
+    font-size: 1.3em;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  #categorias button:hover {
+    background: #666;
+  }
+  /* Área de vídeos maior */
+  #conteudo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  /* Cada categoria de vídeos */
+  .jogo {
+    width: 100%;
+    max-width: 1200px;
+    margin-bottom: 60px;
+    padding: 15px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+    border: 1px solid #444;
+  }
+  .tituloJogo {
+    font-size: 2em;
+    margin-bottom: 20px;
+    color: #ffd700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  /* Botão de excluir jogo */
+  .btnExcluir {
+    background: #c00;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1em;
+  }
+  .btnExcluir:hover {
+    background: #a00;
+  }
+  /* Grid de vídeos */
+  .videos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    justify-content: center;
+  }
+  /* Cada vídeo */
+  .video-item {
+    width: 300px;
+    background: #222;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 15px rgba(0,0,0,0.6);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .video-item:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 20px rgba(255,255,255,0.8);
+  }
+  .video-item img {
+    width: 100%;
+    display: block;
+  }
+  .video-info {
+    padding: 10px;
+  }
+  .video-title {
+    font-weight: bold;
+    font-size: 1em;
+    margin-bottom: 4px;
+  }
+  .credit {
+    font-size: 0.75em;
+    color: #ccc;
+  }
+</style>
+</head>
+<body>
+
+<h1>O MAIOR SITE DE VÍDEOS DE JOGOS DO MUNDO! 🚀🔥</h1>
+
+<!-- Categorias -->
+<div id="categorias"></div>
+
+<!-- Área de vídeos por jogo -->
+<div id="conteudo"></div>
+
+<!-- Botão para adicionar vídeos manualmente -->
+<div style="text-align:center; margin-top:40px;">
+  <button onclick="adicionarManual()" style="padding:14px 24px; font-size:1.3em; border:none; border-radius:10px; background:#28a745; color:#fff; cursor:pointer;">Adicionar Vídeo Manual</button>
+</div>
+
+<script>
+  // Dados dos jogos e vídeos
+  const jogos = JSON.parse(localStorage.getItem('jogos')) || {};
+  let categoriaAtual = 'todos';
+
+  // Criar categorias dinamicamente
+  const categorias = ['todos'];
+  function criarCategorias() {
+    const container = document.getElementById('categorias');
+    container.innerHTML = '';
+    categorias.forEach(c => {
+      const btn = document.createElement('button');
+      btn.textContent = c;
+      btn.onclick = () => { mostrarCategoria(c); };
+      container.appendChild(btn);
+    });
+  }
+
+  // Mostrar vídeos por categoria
+  function mostrarCategoria(c) {
+    categoriaAtual = c;
+    renderizar();
+  }
+
+  // Salvar no localStorage
+  function salvar() {
+    localStorage.setItem('jogos', JSON.stringify(jogos));
+  }
+
+  // Adicionar vídeo manualmente
+function adicionarManual() {
+  const jogo = prompt('Nome do jogo (ex: Minecraft)');
+  if (!jogo) return alert('Preencha o nome do jogo!');
+  const idVideo = prompt('ID do vídeo do YouTube (ex: dQw4w9WgXcQ)');
+  if (!idVideo) return alert('Preencha o ID do vídeo!');
+
+  if (!jogos[jogo]) {
+    jogos[jogo] = [];
+    if (!categorias.includes(jogo)) categorias.push(jogo);
+  }
+  jogos[jogo].push(idVideo);
+  salvar();
+  criarCategorias();
+  renderizar();
+}
+
+  // Renderizar vídeos
+  function renderizar() {
+    const container = document.getElementById('conteudo');
+    container.innerHTML = '';
+
+    for (const jogo in jogos) {
+      if (categoriaAtual !== 'todos' && jogo !== categoriaAtual) continue;
+
+      const divJogo = document.createElement('div');
+      divJogo.className = 'jogo';
+
+      // Cabeçalho com nome e botão de excluir
+      const tituloDiv = document.createElement('div');
+      tituloDiv.className = 'tituloJogo';
+
+      const titulo = document.createElement('div');
+      titulo.textContent = jogo;
+
+      const btnExcluir = document.createElement('button');
+      btnExcluir.className = 'btnExcluir';
+      btnExcluir.textContent = 'Excluir Jogo';
+      btnExcluir.onclick = () => {
+        delete jogos[jogo];
+        const index = categorias.indexOf(jogo);
+        if (index > -1) categorias.splice(index,1);
+        salvar();
+        criarCategorias();
+        renderizar();
+      };
+
+      tituloDiv.appendChild(titulo);
+      tituloDiv.appendChild(btnExcluir);
+      divJogo.appendChild(tituloDiv);
+
+      // Vídeos
+      const divVideos = document.createElement('div');
+      divVideos.className = 'videos';
+
+      jogos[jogo].forEach(id => {
+        const divVideo = document.createElement('div');
+        divVideo.className = 'video-item';
+
+        const a = document.createElement('a');
+        a.href = `https://www.youtube.com/watch?v=${id}`;
+        a.target = '_blank';
+
+        const img = document.createElement('img');
+        img.src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+
+        a.appendChild(img);
+        divVideo.appendChild(a);
+
+        const info = document.createElement('div');
+        info.className = 'video-info';
+
+        const title = document.createElement('div');
+        title.className = 'video-title';
+        title.textContent = 'Clique para assistir';
+
+        const credit = document.createElement('div');
+        credit.className = 'credit';
+        credit.textContent = `De: Criador`;
+
+        info.appendChild(title);
+        info.appendChild(credit);
+        divVideo.appendChild(info);
+
+        divVideos.appendChild(divVideo);
+      });
+
+      divJogo.appendChild(divVideos);
+      container.appendChild(divJogo);
+    }
+  }
+
+  // Inicializar
+  criarCategorias();
+  renderizar();
+</script>
+
+</body>
+</html>
